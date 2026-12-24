@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="StokTakip Pro">
-    <link rel="manifest" href='data:application/manifest+json,{"name":"StokTakip Pro","short_name":"StokTakip","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#f59e0b"}'>
+    <link rel="manifest" href='data:application/manifest+json,{"name":"StokTakip Pro","short_name":"StokTakip","start_url":".","display":"standalone","background_color":"%230f172a","theme_color":"%23f59e0b"}'>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -598,8 +598,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const DEFAULT_FIREBASE_CONFIG = {
             apiKey: "AIzaSyBbLYf8YOLWGqjbKMdNMR09mBWvZ-aVkAI",
@@ -613,8 +612,6 @@
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'stok-takip-pro';
         let db = null;
-        let auth = null;
-        let cloudUser = null;
         let isCloudReady = false;
 
         async function initCloudSync() {
@@ -623,22 +620,9 @@
                     ? JSON.parse(__firebase_config)
                     : DEFAULT_FIREBASE_CONFIG;
                 const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
                 db = getFirestore(app);
-
-                // Anonim giriş kapalı olsa bile Firestore bağlantısını kesme
-                try {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-                    cloudUser = auth.currentUser;
-                } catch (authErr) {
-                    console.warn('Anonim giriş atlandı, doğrudan Firestore bağlanıyor:', authErr);
-                }
-
                 isCloudReady = true;
+
                 const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_state', 'main');
 
                 // Real-time listener: Updates all phones & computers instantly
